@@ -5,6 +5,13 @@
 - PHP min 8
 - Dolibarr min 18
 
+- NEW - 
+
+
+## [1.1.11] - 12/2026 Dolibarr 24
+- PHP min 8
+- Dolibarr min 18
+
 - NEW - 04/12/2026 - Ajout d'un 7e document funfoldoc7 (échéancier) : champ classe, colonne SQL, migration 1.1.10-1.1.11, traductions fr/en et fusion dans le PDF standard (funfoldoc1 à NB_FUNFOLDOC)
 
 - FIX - 18/11/2026 - Ajout d'un paramètre pour contrôler l'envoi de notifications dans la classe Funding 
