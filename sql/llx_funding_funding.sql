@@ -64,6 +64,7 @@ CREATE TABLE llx_funding_funding(
 	funfoldoc4 varchar(255), 
 	funfoldoc5 varchar(255), 
 	funfoldoc6 varchar(255), 
+	funfoldoc7 varchar(255), 
 	extension smallint DEFAULT 0, 
 	note_public text, 
 	note_private text, 
