@@ -100,7 +100,7 @@ class Funding extends CommonObject
 
 	// Number of document fields (fundoc1..NB_FUNDOC / funfoldoc1..NB_FUNFOLDOC)
 	const NB_FUNDOC = 6;
-	const NB_FUNFOLDOC = 6;
+	const NB_FUNFOLDOC = 7;
 
 
 	/**
@@ -195,6 +195,7 @@ class Funding extends CommonObject
 		'funfoldoc4' => array('type'=>'varchar(255)', 'label'=>'funfoldoc4', 'enabled'=>'1', 'position'=>113, 'notnull'=>0, 'visible'=>0,),
 		'funfoldoc5' => array('type'=>'varchar(255)', 'label'=>'funfoldoc5', 'enabled'=>'1', 'position'=>114, 'notnull'=>0, 'visible'=>0,),
 		'funfoldoc6' => array('type'=>'varchar(255)', 'label'=>'funfoldoc6', 'enabled'=>'1', 'position'=>115, 'notnull'=>0, 'visible'=>0,),
+		'funfoldoc7' => array('type'=>'varchar(255)', 'label'=>'funfoldoc7', 'enabled'=>'1', 'position'=>116, 'notnull'=>0, 'visible'=>0,),
 		'extension' => array('type'=>'smallint', 'label'=>'extension', 'enabled'=>'1', 'position'=>201, 'default'=>0, 'visible'=>0, 'arrayofkeyval'=>array('0'=>'No', '1'=>'Yes'),),
 		'note_public' => array('type'=>'html', 'label'=>'NotePublic', 'enabled'=>'1', 'position'=>400, 'notnull'=>0, 'visible'=>-2, "cssview" => "wordbreak", 'alwayseditable'=>'0', 'copytoclipboard'=>2,),
 		'note_private' => array('type'=>'html', 'label'=>'NotePrivate', 'enabled'=>'1', 'position'=>401, 'notnull'=>0, 'visible'=>-2, "cssview" => "wordbreak", 'alwayseditable'=>'0', 'copytoclipboard'=>2,),
@@ -258,6 +259,7 @@ class Funding extends CommonObject
 	public $funfoldoc4;
 	public $funfoldoc5;
 	public $funfoldoc6;
+	public $funfoldoc7;
 	public $extension;
 	public $note_public;
 	public $note_private;

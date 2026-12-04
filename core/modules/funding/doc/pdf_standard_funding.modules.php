@@ -764,8 +764,8 @@ class pdf_standard_funding extends ModelePDFFunding
 				// Include funfoldoc and fundoc PDF documents in order: funfoldoc first, then fundoc
 				$upload_dir = $conf->funding->multidir_output[$object->entity ? $object->entity : $conf->entity].'/'.dol_sanitizeFileName($object->ref);
 
-				// Add funfoldoc documents (1 to 5) first
-				for ($i = 1; $i <= 5; $i++) {
+				// Add funfoldoc documents (1 to NB_FUNFOLDOC) first
+				for ($i = 1; $i <= Funding::NB_FUNFOLDOC; $i++) {
 					$doc_field = 'funfoldoc'.$i;
 					if (!empty($object->$doc_field)) {
 						$doc_path = $upload_dir.'/'.$object->$doc_field;
@@ -780,8 +780,8 @@ class pdf_standard_funding extends ModelePDFFunding
 					}
 				}
 
-				// Add fundoc documents (1 to 5) after funfoldoc
-				for ($i = 1; $i <= 5; $i++) {
+				// Add fundoc documents (1 to NB_FUNDOC) after funfoldoc
+				for ($i = 1; $i <= Funding::NB_FUNDOC; $i++) {
 					$doc_field = 'fundoc'.$i;
 					if (!empty($object->$doc_field)) {
 						$doc_path = $upload_dir.'/'.$object->$doc_field;
