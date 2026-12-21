@@ -2922,26 +2922,35 @@ class Funding extends CommonObject
 		if ($resql) {
 			if ($num = $this->db->num_rows($resql)) {
 				$i = 1;
-				$soc = new Societe($db);
-				$funding = new Funding($db);
 				while ($i <= $num) {
 					$obj = $this->db->fetch_object($resql);
-					$funding->fetch($obj->rowid);
-					$soc->fetch($funding->fk_soc);
 					if (empty($obj)) {
 						break; // Should not happen
+					}
+					// Use a new object for each funding, so a failed fetch cannot keep values of the previous funding
+					$funding = new Funding($db);
+					if ($funding->fetch($obj->rowid) <= 0) {
+						$error++;
+						$errormsg .= 'Fetch failed for funding '.$obj->ref.' ('.$obj->rowid.')';
+						$i++;
+						continue;
+					}
+					$soc = new Societe($db);
+					$soclabel = '';
+					if ($funding->fk_soc > 0 && $soc->fetch($funding->fk_soc) > 0) {
+						$soclabel = $soc->nom.(isset($soc->name_alias) && $soc->name_alias !== '' ? ' ('.$soc->name_alias.')' : '');
 					}
 					if (!empty($conf->global->FUNDING_NOCLOSEDFINISHAUTO_EXTENSION) && $obj->fk_funding_type != $conf->global->FUNDING_NOCLOSEDFINISHAUTO_EXTENSION || $obj->status_folder == self::STATUS_FOLDER_DENOUNCED) {
 						$status = self::STATUS_END;
 						$triger = 'FUNDING_END';
-						$result = $funding->setStatusCommon($user, $status, $notriger, $triger);
+						$oldstatus = $funding->getLibStatut(1);
+						$result = $funding->setStatusCommon($user, $status, 0, $triger);
 						if ($result >= 0) {
-							$oldstatus = $funding->getLibStatut(1);
 							$funding->fetch($obj->rowid);
 							$output1 .= '<tr>';
 							$output1 .= '<td><a href="'.dol_buildpath('/funding/funding_card.php', 2).'?id='.$obj->rowid.'">'.$obj->ref.'</a></td>';
 							$output1 .= '<td> '.date('d-m-Y', strtotime($obj->date_end)).'</td>';
-							$output1 .= '<td>'.$soc->nom.' ('.$soc->name_alias.')</td>';
+							$output1 .= '<td>'.$soclabel.'</td>';
 							$output1 .= '<td>'.$funding->getLibStatutFolder(1).'</td>';
 							$output1 .= '<td>'.$oldstatus.'->'.$funding->getLibStatut(1).'</td>';
 							$output1 .= '</tr>';
@@ -2953,13 +2962,13 @@ class Funding extends CommonObject
 						$status = self::STATUS_FOLDER_EXTENSION;
 						if ($funding->status_folder != self::STATUS_FOLDER_EXTENSION) {
 							$oldstatusfolder = $funding->getLibStatutFolder(1);
-							$result = $funding->setStatusFolder($user, $status, $notriger = 0);
+							$result = $funding->setStatusFolder($user, $status, 0);
 							if ($result >= 0) {
 								$funding->fetch($obj->rowid);
 								$output2 .= '<tr>';
 								$output2 .= '<td><a href="'.dol_buildpath('/funding/funding_card.php', 2).'?id='.$obj->rowid.'">'.$obj->ref.'</a></td>';
 								$output2 .= '<td> '.date('d-m-Y', strtotime($obj->date_end)).'</td>';
-								$output2 .= '<td>'.$soc->nom.' ('.$soc->name_alias.')</td>';
+								$output2 .= '<td>'.$soclabel.'</td>';
 								$output2 .= '<td>'.$oldstatusfolder.'<br/>'.$funding->getLibStatutFolder(1).'</td>';
 								$output2 .= '<td>'.$funding->getLibStatut(1).'</td>';
 								$output2 .= '</tr>';
@@ -3080,20 +3089,36 @@ class Funding extends CommonObject
 			$num = $this->db->num_rows($resql);
 			if (!empty($num)) {
 				$i = 1;
-				$soc = new Societe($db);
-				$comm = new User($db);
 				$funding = new Funding($db);
-				// $FundingSoonFinished = array();
-				// On rajoute 1 a num pour envoyer le dernier mail
-				while ($i <= $num+1) {
-					if ($i < $num+1) {
-						// Retrieving information
-						$obj = $this->db->fetch_object($resql);
-						$funding->fetch($obj->rowid);
-						$soc->fetch($obj->fk_soc);
-						$comm->fetch($obj->fk_user_comm);
+				while ($i <= $num) {
+					$obj = $this->db->fetch_object($resql);
+					if (empty($obj)) {
+						break; // Should not happen
 					}
-					if ($comm->id != $beforusersale && $i > 1) {
+					// Use new objects for each funding, so a failed fetch cannot keep values of the previous funding
+					$rowfunding = new Funding($db);
+					if ($rowfunding->fetch($obj->rowid) <= 0) {
+						$error++;
+						$errormsg .= 'Fetch failed for funding '.$obj->ref.' ('.$obj->rowid.')';
+						$i++;
+						continue;
+					}
+					$soc = new Societe($db);
+					$soclabel = '';
+					if ($obj->fk_soc > 0 && $soc->fetch($obj->fk_soc) > 0) {
+						$soclabel = $soc->nom.(isset($soc->name_alias) && $soc->name_alias !== '' ? ' ('.$soc->name_alias.')' : '');
+					}
+					$comm = new User($db);
+					$commid = 0;
+					$commname = '';
+					$commmail = '';
+					if ($obj->fk_user_comm > 0 && $comm->fetch($obj->fk_user_comm) > 0) {
+						$commid = $comm->id;
+						$commname = trim($comm->firstname.' '.$comm->lastname);
+						$commmail = $comm->email;
+					}
+					// Send the report of the previous salesperson when the salesperson changes
+					if ($i > 1 && $commid != $beforusersale) {
 						// On referme la liste
 						$output .= '</table>';
 						// On stock la liste total pour envoyer le rapport
@@ -3106,29 +3131,37 @@ class Funding extends CommonObject
 								$error++;
 								$errormsg .= 'Send mail not found';
 							}
-							// Reset variables to send the mail to the previous salesperson
-							$beforusersale = 0;
-							$beforusersalename = "";
-							$beforusersalemail = "";
-							// Reset the list
-							$output = $outputinit;
 						}
-					}
-					if (empty($obj)) {
-						break; // Should not happen
+						// Reset the list
+						$output = $outputinit;
 					}
 					$output .= '<tr>';
 					$output .= '<td><a href="'.dol_buildpath('/funding/funding_card.php', 2).'?id='.$obj->rowid.'">'.$obj->ref.'</a></td>';
 					$output .= '<td> '.date('d-m-Y', strtotime($obj->date_end)).'</td>';
-					$output .= '<td>'.$soc->nom.' ('.$soc->name_alias.')</td>';
-					$output .= '<td>'.$funding->getLibStatutFolder(1).'</td>';
-					$output .= '<td>'.$funding->getLibStatut(1).'</td>';
+					$output .= '<td>'.$soclabel.'</td>';
+					$output .= '<td>'.$rowfunding->getLibStatutFolder(1).'</td>';
+					$output .= '<td>'.$rowfunding->getLibStatut(1).'</td>';
 					$output .= '</tr>';
 					// Store salesperson info to send the mail
-					$beforusersale = $comm->id;
-					$beforusersalename = $comm->firstname.' '.$comm->lastname;
-					$beforusersalemail = $comm->email;
+					$beforusersale = $commid;
+					$beforusersalename = $commname;
+					$beforusersalemail = $commmail;
 					$i++;
+				}
+				// Send the report of the last salesperson (the list is ordered by salesperson)
+				if ($output != $outputinit) {
+					$output .= '</table>';
+					$outputtotal .= '<h1 style="text-align: center;">'.$beforusersalename.'</h1>'.$output;
+					if (!empty($beforusersalemail)) {
+						$output = $langs->transnoentitiesnoconv("FundingMessageMailIntroText", $beforusersalename) .'<br/><br/>' .$langs->transnoentitiesnoconv("FundingMessageMailMessageText").'<br/><br/>'. $output;
+						$result = $funding->sendMail('', $beforusersalemail, dol_string_nohtmltag($subject), $output);
+						if ($result <= 0) {
+							$error++;
+							$errormsg .= 'Send mail not found';
+						}
+					}
+					// Reset the list
+					$output = $outputinit;
 				}
 				// Send mail with all fundings that will soon finish
 				if (!empty($conf->global->FUNDING_MAIL_REPORT) && !empty($outputtotal)) {
@@ -3232,9 +3265,7 @@ class Funding extends CommonObject
 			return 0;
 		}
 
-		if (!is_object($this->thirdparty)) {
-			$this->fetch_thirdparty();
-		}
+		$this->fetch_thirdparty();
 
 		// Get list of recipients
 		$recipients = array();
