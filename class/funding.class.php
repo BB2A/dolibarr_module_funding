@@ -3232,9 +3232,7 @@ class Funding extends CommonObject
 			return 0;
 		}
 
-		if (!is_object($this->thirdparty)) {
-			$this->fetch_thirdparty();
-		}
+		$this->fetch_thirdparty();
 
 		// Get list of recipients
 		$recipients = array();

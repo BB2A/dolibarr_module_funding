@@ -22,7 +22,7 @@
 	<exclude-pattern>/\.cache/</exclude-pattern>
 
 	<!-- Custom rules -->
-	<config name="installed_paths" value="C:/www/dolibarr/dev/setup/codesniffer" />
+	<config name="installed_paths" value="C:/www/dolibarr/dev/setup" />
 	<rule ref="codesniffer.Dolibarr.LanguageOfComments"/>
 	<rule ref="codesniffer.Dolibarr.CheckIsModEnabledArgument"/>
 
