@@ -7,6 +7,13 @@
 
 - NEW - 
 
+
+## [1.1.12] - 12/2026 Dolibarr 24
+- PHP min 8
+- Dolibarr min 18
+
+- NEW - 
+
 - FIX - 22/12/2026 - La société affichée dans les mails de notification ne correspondait pas forcément au financement : fetch_thirdparty() désormais systématique pour toujours notifier avec le tiers à jour (#187)
 - FIX - 22/12/2026 - Ruleset PHPCS : correction du chemin installed_paths (répertoire parent du standard Dolibarr) qui faisait échouer le hook pre-commit sur les sniffs codesniffer.Dolibarr.* (#187)
 
